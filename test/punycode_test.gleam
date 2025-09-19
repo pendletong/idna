@@ -128,5 +128,9 @@ pub fn decode_tests() {
         punycode.from_ascii(output) |> should.be_ok |> should.equal(input)
       })
     }),
+    it("fails", fn() {
+      punycode.from_ascii("009DAAdSCV") |> should.be_error
+      punycode.from_ascii("asd-009DAAdSCV") |> should.be_error
+    }),
   ])
 }
