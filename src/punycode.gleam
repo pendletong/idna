@@ -30,6 +30,17 @@ const encode_default = EncodeState(initial_n, 0, initial_bias, 0, 0, 0)
 
 const decode_default = DecodeState(initial_n, 0, initial_bias, 0, 0, 0, 0)
 
+/// Encodes the passed unicode string to a valid punycode ascii string
+///
+/// ## Examples
+///
+/// ```gleam
+/// to_ascii("münchen")
+/// // -> Ok("mnchen-3ya")
+///
+/// to_ascii("😉")
+/// // -> Ok("n28h")
+/// ```
 pub fn to_ascii(domain: String) -> Result(String, Nil) {
   let assert Ok(delimiter) = string.utf_codepoint(0x2d)
 
@@ -55,6 +66,29 @@ pub fn to_ascii(domain: String) -> Result(String, Nil) {
     }
   })
   list.reverse(output) |> string.from_utf_codepoints |> Ok
+}
+
+/// Takes a punycode encoding ascii string and returns the
+/// decoded unicode string or Error if the punycode is badly formed
+///
+/// ## Examples
+///
+/// ```gleam
+/// from_ascii("mnchen-3ya")
+/// // -> Ok("münchen")
+///
+/// from_ascii("n28h")
+/// // -> Ok("😉")
+/// ```
+pub fn from_ascii(domain: String) -> Result(String, Nil) {
+  let #(head, tail) = do_split_delimiter(domain)
+  let head_codepoints = string.to_utf_codepoints(head)
+  let tail_codepoints = string.to_utf_codepoints(tail)
+  do_decode_loop(
+    tail_codepoints,
+    head_codepoints,
+    DecodeState(..decode_default, max_h: list.length(head_codepoints)),
+  )
 }
 
 fn do_encode(
@@ -166,17 +200,6 @@ fn encode_digit(i: Int) -> Result(UtfCodepoint, Nil) {
       string.utf_codepoint(i + 22)
     }
   }
-}
-
-pub fn from_ascii(domain: String) -> Result(String, Nil) {
-  let #(head, tail) = do_split_delimiter(domain)
-  let head_codepoints = string.to_utf_codepoints(head)
-  let tail_codepoints = string.to_utf_codepoints(tail)
-  do_decode_loop(
-    tail_codepoints,
-    head_codepoints,
-    DecodeState(..decode_default, max_h: list.length(head_codepoints)),
-  )
 }
 
 fn do_split_delimiter(input: String) {

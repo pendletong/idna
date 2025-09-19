@@ -2,10 +2,30 @@ import gleam/list
 import gleam/string
 import punycode
 
+/// Takes a domain and converts to a valid internationalized domain name
+/// following RFC 3490
+///
+/// ## Examples
+///
+/// ```gleam
+/// to_ascii("www.münchen.com")
+/// // -> Ok("www.xn--mnchen-3ya.com")
+/// ```
+///
 pub fn to_ascii(domain: String) -> Result(String, Nil) {
   do_to_ascii(string.split(domain, ".") |> list.map(string.lowercase), "")
 }
 
+/// Takes a internationalized domain name and returns the unicode decoded version
+/// following RFC 3490
+///
+/// ## Examples
+///
+/// ```gleam
+/// from_ascii("www.xn--mnchen-3ya.com")
+/// // -> Ok("www.münchen.com")
+/// ```
+///
 pub fn from_ascii(domain: String) -> Result(String, Nil) {
   do_from_ascii(string.split(domain, "."), "")
 }
