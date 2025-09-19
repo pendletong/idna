@@ -81,13 +81,14 @@ pub fn to_ascii(domain: String) -> Result(String, Nil) {
 /// // -> Ok("😉")
 /// ```
 pub fn from_ascii(domain: String) -> Result(String, Nil) {
-  let #(head, tail) = do_split_delimiter(domain)
-  let head_codepoints = string.to_utf_codepoints(head)
-  let tail_codepoints = string.to_utf_codepoints(tail)
+  let assert Ok(delimiter) = string.utf_codepoint(45)
+  let codepoints = string.to_utf_codepoints(domain)
+  let #(head, tail) =
+    do_split_delimiter(list.reverse(codepoints), delimiter, [])
   do_decode_loop(
-    tail_codepoints,
-    head_codepoints,
-    DecodeState(..decode_default, max_h: list.length(head_codepoints)),
+    tail,
+    head,
+    DecodeState(..decode_default, max_h: list.length(head)),
   )
 }
 
@@ -184,7 +185,7 @@ fn do_encode_loop(
       let base_minus_t = base - t
       let q_minus_t = q - t
       let new_q = q_minus_t / base_minus_t
-      let rem = q_minus_t - { new_q * base_minus_t }
+      let rem = q_minus_t % base_minus_t
       use digit <- result.try(encode_digit(t + rem))
       do_encode_loop([digit, ..output], k + base, new_q, bias)
     }
@@ -202,12 +203,19 @@ fn encode_digit(i: Int) -> Result(UtfCodepoint, Nil) {
   }
 }
 
-fn do_split_delimiter(input: String) {
-  case string.split_once(string.reverse(input), "-") {
-    Error(_) -> #("", input)
-    Ok(#(head, tail)) -> #(string.reverse(tail), string.reverse(head))
+fn do_split_delimiter(input: List(UtfCodepoint), delimiter: UtfCodepoint, acc) {
+  case input {
+    [] -> #([], acc)
+    [head, ..rest] if head == delimiter -> #(list.reverse(rest), acc)
+    [head, ..rest] -> do_split_delimiter(rest, delimiter, [head, ..acc])
   }
 }
+
+//   case string.split_once(string.reverse(input), "-") {
+//     Error(_) -> #("", input)
+//     Ok(#(head, tail)) -> #(string.reverse(tail), string.reverse(head))
+//   }
+// }
 
 fn do_decode_loop(
   input: List(UtfCodepoint),
@@ -222,8 +230,7 @@ fn do_decode_loop(
         DecodeState(..state, k: base, w: 1),
       ))
       let x = 1 + state.max_h
-      let i_over_x = state2.i / x
-      let i3 = state2.i - { i_over_x * x }
+      let i3 = state2.i % x
       let n2 = state.n + { state2.i / x }
       use n2c <- result.try(string.utf_codepoint(n2))
       let #(head, tail) = output |> list.split(i3)
@@ -235,7 +242,7 @@ fn do_decode_loop(
           n: n2,
           i: i3 + 1,
           bias: adapt(state2.i - state.i, x, state.i == 0),
-          max_h: state.max_h + 1,
+          max_h: x,
         ),
       )
     }
@@ -292,7 +299,7 @@ fn decode_digit(n: Int) -> Int {
 fn adapt(delta: Int, num_points: Int, initial: Bool) -> Int {
   let delta = case initial {
     True -> delta / damp
-    False -> delta / 2
+    False -> int.bitwise_shift_right(delta, 1)
   }
 
   let delta = delta + { delta / num_points }
@@ -302,7 +309,7 @@ fn adapt(delta: Int, num_points: Int, initial: Bool) -> Int {
 }
 
 fn adapt_loop(delta: Int, k: Int) -> #(Int, Int) {
-  case delta > { { { base - tmin } * tmax } / 2 } {
+  case delta > int.bitwise_shift_right({ base - tmin } * tmax, 1) {
     True -> {
       adapt_loop(delta / { base - tmin }, k + base)
     }
