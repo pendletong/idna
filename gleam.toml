@@ -1,0 +1,24 @@
+name = "idna"
+version = "1.0.0"
+
+# Fill out these fields if you intend to generate HTML documentation or publish
+# your project to the Hex package manager.
+#
+description = "IDNA (RFC3490) implementation"
+licences = ["Apache-2.0"]
+repository = { type = "github", user = "pendletong", repo = "idna" }
+links = [
+            { title = "RFC 3490 (IDNA)", href = "http://www.ietf.org/rfc/rfc3490.txt" },
+            { title = "RFC 3492 (Punycode)", href = "http://www.ietf.org/rfc/rfc3492.txt" }
+        ]
+#
+# For a full reference of all the available options, you can have a look at
+# https://gleam.run/writing-gleam/gleam-toml/.
+
+[dependencies]
+gleam_stdlib = ">= 0.44.0 and < 2.0.0"
+
+[dev-dependencies]
+gleeunit = ">= 1.0.0 and < 2.0.0"
+startest = ">= 0.7.0 and < 1.0.0"
+glychee = ">= 1.1.2 and < 2.0.0"
