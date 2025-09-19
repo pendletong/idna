@@ -1,6 +1,6 @@
 import gleam/list
 import gleeunit/should
-import punycode
+import glidna/punycode
 import startest.{describe, it}
 
 pub fn main() {

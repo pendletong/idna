@@ -1,6 +1,6 @@
 import gleam/list
 import gleam/string
-import punycode
+import glidna/punycode
 
 /// Takes a domain and converts to a valid internationalized domain name
 /// following RFC 3490

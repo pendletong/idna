@@ -1,7 +1,7 @@
 import gleam/list
 import gleam/string
 import gleeunit/should
-import idna
+import glidna
 import startest.{describe, it}
 
 pub fn main() {
@@ -110,10 +110,10 @@ pub fn encode_tests() {
       idna_tests
       |> list.each(fn(t) {
         let #(input, output) = t
-        let result = idna.to_ascii(input <> ".com") |> should.be_ok
+        let result = glidna.to_ascii(input <> ".com") |> should.be_ok
         result |> should.equal(output <> ".com")
 
-        idna.from_ascii(result)
+        glidna.from_ascii(result)
         |> should.be_ok
         |> should.equal(string.lowercase(input) <> ".com")
       })
@@ -128,7 +128,7 @@ pub fn decode_tests() {
       |> list.each(fn(t) {
         let #(input, output) = t
 
-        idna.from_ascii(output <> ".com")
+        glidna.from_ascii(output <> ".com")
         |> should.be_ok
         |> should.equal(string.lowercase(input) <> ".com")
       })

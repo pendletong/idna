@@ -1,23 +1,23 @@
-# idna
+# glidna
 
 IDNA (RFC3490) and punycode (RFC3492) implementation for Gleam
 
-[![Package Version](https://img.shields.io/hexpm/v/idna)](https://hex.pm/packages/idna)
+[![Package Version](https://img.shields.io/hexpm/v/glidna)](https://hex.pm/packages/glidna)
 [![Hex Docs](https://img.shields.io/badge/hex-docs-ffaff3)](https://hexdocs.pm/idna/)
 
 ```sh
-gleam add idna@1
+gleam add glidna@1
 ```
 ```gleam
-import idna
+import glidna
 
 pub fn main() -> Nil {
-  idna.to_ascii("www.münchen.com")
+  glidna.to_ascii("www.münchen.com")
   // -> Ok("www.xn--mnchen-3ya.com")
 }
 ```
 
-Further documentation can be found at <https://hexdocs.pm/idna>.
+Further documentation can be found at <https://hexdocs.pm/glidna>.
 
 ## Development
 

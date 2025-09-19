@@ -1,6 +1,6 @@
+import glidna/punycode
 import glychee/benchmark
 import glychee/configuration
-import punycode
 
 @target(erlang)
 pub fn main() {
